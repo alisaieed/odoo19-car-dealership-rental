@@ -24,3 +24,6 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local learning walkthrough
+WALKTHROUGH.md

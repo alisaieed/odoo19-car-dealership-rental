@@ -2,8 +2,6 @@
 
 A custom Odoo 19 Fleet and Sales application featuring dealership vehicle sales, vehicle cost tracking and profitability analytics, mileage-based rental pricing, and automated excess-distance billing.
 
-See [custom_addons/car_dealership_rental/WALKTHROUGH.md](custom_addons/car_dealership_rental/WALKTHROUGH.md) for the full architecture and learning walkthrough.
-
 ## Key Features
 
 - **Fleet Dealership & Rental Management** — Classify vehicles for **Sale**, **Rent**, or **Sale & Rent** with live availability tracking (`Available`, `Reserved`, `Rented`, `In Maintenance`, `Sold`) and one-click dealership vehicle quotations.
