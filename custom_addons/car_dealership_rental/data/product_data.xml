@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="product_vehicle_rental" model="product.product">
+            <field name="name">Vehicle Rental (Daily)</field>
+            <field name="default_code">CAR-RENTAL-DAY</field>
+            <field name="type">service</field>
+            <field name="invoice_policy">order</field>
+            <field name="list_price">50.0</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="product_excess_distance" model="product.product">
+            <field name="name">Excess Distance Fee</field>
+            <field name="default_code">CAR-EXCESS-DIST</field>
+            <field name="type">service</field>
+            <field name="invoice_policy">order</field>
+            <field name="list_price">0.35</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="product_rental_extra_charges" model="product.product">
+            <field name="name">Rental Extra Charges</field>
+            <field name="default_code">CAR-RENTAL-EXTRA</field>
+            <field name="type">service</field>
+            <field name="invoice_policy">order</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="product_vehicle_sale" model="product.product">
+            <field name="name">Dealership Vehicle Sale</field>
+            <field name="default_code">CAR-DEALERSHIP-SALE</field>
+            <field name="type">service</field>
+            <field name="invoice_policy">order</field>
+            <field name="list_price">25000.0</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+    </data>
+</odoo>

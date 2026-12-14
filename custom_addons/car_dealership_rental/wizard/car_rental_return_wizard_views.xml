@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_car_rental_return_wizard_form" model="ir.ui.view">
+        <field name="name">car.rental.return.wizard.form</field>
+        <field name="model">car.rental.return.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Return Vehicle &amp; Excess-Distance Billing">
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <group string="Return Details">
+                        <field name="rental_order_id"/>
+                        <field name="vehicle_id"/>
+                        <field name="actual_return_date"/>
+                        <label for="pickup_odometer"/>
+                        <div class="o_row">
+                            <field name="pickup_odometer"/>
+                            <field name="odometer_unit"/>
+                        </div>
+                        <label for="return_odometer"/>
+                        <div class="o_row">
+                            <field name="return_odometer"/>
+                            <field name="odometer_unit"/>
+                        </div>
+                    </group>
+                    <group string="Excess-Distance Billing Preview">
+                        <field name="preview_rental_days"/>
+                        <label for="preview_included_distance"/>
+                        <div class="o_row">
+                            <field name="preview_included_distance"/>
+                            <field name="odometer_unit"/>
+                        </div>
+                        <label for="preview_distance_driven"/>
+                        <div class="o_row">
+                            <field name="preview_distance_driven"/>
+                            <field name="odometer_unit"/>
+                        </div>
+                        <label for="preview_excess_distance"/>
+                        <div class="o_row fw-bold text-danger">
+                            <field name="preview_excess_distance"/>
+                            <field name="odometer_unit"/>
+                        </div>
+                        <field name="excess_distance_rate" widget="monetary"/>
+                        <field name="preview_excess_amount" widget="monetary" class="fw-bold"/>
+                    </group>
+                </group>
+                <group string="Additional Charges &amp; Invoicing">
+                    <group>
+                        <field name="extra_charges_amount" widget="monetary"/>
+                        <field name="extra_charges_note" placeholder="e.g. Fuel refill, interior cleaning"/>
+                    </group>
+                    <group>
+                        <field name="auto_create_invoice"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_confirm_return" string="Confirm Return &amp; Bill" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

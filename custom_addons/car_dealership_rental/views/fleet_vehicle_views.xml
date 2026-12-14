@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fleet_vehicle_view_form_car_dealership" model="ir.ui.view">
+        <field name="name">fleet.vehicle.form.car.dealership</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_create_dealership_quotation"
+                        string="Sell Vehicle"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="usage_type == 'rental' or availability_status == 'sold'"/>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_rentals"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-car"
+                        invisible="usage_type == 'dealership' and rental_count == 0">
+                    <field name="rental_count" widget="statinfo" string="Rentals"/>
+                </button>
+                <button name="action_view_vehicle_costs"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-money">
+                    <field name="custom_cost_count" widget="statinfo" string="Cost Ledger"/>
+                </button>
+                <button name="action_view_dealership_sales"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-handshake-o"
+                        invisible="dealership_sale_count == 0">
+                    <field name="dealership_sale_count" widget="statinfo" string="Sales"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Dealership &amp; Rental" name="page_dealership_rental">
+                    <group>
+                        <group string="Classification &amp; Availability">
+                            <field name="usage_type"/>
+                            <field name="availability_status" widget="badge"
+                                   decoration-success="availability_status == 'available'"
+                                   decoration-info="availability_status == 'reserved'"
+                                   decoration-warning="availability_status in ('rented', 'maintenance')"
+                                   decoration-danger="availability_status == 'sold'"/>
+                            <field name="sale_price" widget="monetary"
+                                   invisible="usage_type == 'rental'"/>
+                        </group>
+                        <group string="Mileage-Based Rental Pricing"
+                               invisible="usage_type == 'dealership'">
+                            <field name="daily_rate" widget="monetary"/>
+                            <label for="included_distance_per_day"/>
+                            <div class="o_row">
+                                <field name="included_distance_per_day"/>
+                                <field name="odometer_unit"/>
+                            </div>
+                            <field name="excess_distance_rate" widget="monetary"/>
+                            <field name="security_deposit" widget="monetary"/>
+                        </group>
+                    </group>
+
+                    <group string="Vehicle Cost Tracking &amp; Profitability">
+                        <group string="Cost Breakdown">
+                            <field name="net_car_value" widget="monetary" string="Purchase Value"/>
+                            <field name="service_cost_total" widget="monetary"/>
+                            <field name="contract_cost_total" widget="monetary"/>
+                            <field name="custom_cost_total" widget="monetary"/>
+                            <field name="total_vehicle_cost" widget="monetary" class="fw-bold"/>
+                            <field name="cost_per_distance" widget="monetary"/>
+                        </group>
+                        <group string="Revenue &amp; Net Profit">
+                            <field name="total_rental_revenue" widget="monetary"/>
+                            <field name="total_excess_revenue" widget="monetary"/>
+                            <field name="total_sale_revenue" widget="monetary"/>
+                            <field name="net_profit" widget="monetary" class="fw-bold"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fleet_vehicle_view_list_car_dealership" model="ir.ui.view">
+        <field name="name">fleet.vehicle.list.car.dealership</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state_id']" position="after">
+                <field name="usage_type" optional="show"/>
+                <field name="availability_status" widget="badge" optional="show"
+                       decoration-success="availability_status == 'available'"
+                       decoration-info="availability_status == 'reserved'"
+                       decoration-warning="availability_status in ('rented', 'maintenance')"
+                       decoration-danger="availability_status == 'sold'"/>
+                <field name="daily_rate" widget="monetary" optional="hide"/>
+                <field name="total_vehicle_cost" widget="monetary" optional="show"/>
+                <field name="net_profit" widget="monetary" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_car_dealership_fleet" model="ir.actions.act_window">
+        <field name="name">Fleet Inventory</field>
+        <field name="res_model">fleet.vehicle</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,26 @@
+# Odoo 19 core source code (cloned locally for running & reading, not committed)
+odoo/
+
+# Python virtual environment
+.venv/
+venv/
+
+# Local Odoo config containing real/local DB passwords
+config/odoo.conf
+
+# Odoo runtime data & logs
+filestore/
+sessions/
+*.log
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

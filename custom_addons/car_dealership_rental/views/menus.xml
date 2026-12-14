@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_car_dealership_root"
+              name="Car Dealership &amp; Rental"
+              sequence="45"
+              web_icon="fleet,static/description/icon.png"
+              groups="group_car_rental_user"/>
+
+    <menuitem id="menu_car_rental_orders"
+              name="Rental Orders"
+              parent="menu_car_dealership_root"
+              action="action_car_rental_order"
+              sequence="10"/>
+
+    <menuitem id="menu_car_dealership_fleet"
+              name="Fleet Inventory"
+              parent="menu_car_dealership_root"
+              action="action_car_dealership_fleet"
+              sequence="20"/>
+
+    <menuitem id="menu_car_vehicle_costs"
+              name="Vehicle Costs"
+              parent="menu_car_dealership_root"
+              action="action_car_vehicle_cost"
+              sequence="30"/>
+
+    <menuitem id="menu_car_dealership_sales"
+              name="Sales Orders"
+              parent="menu_car_dealership_root"
+              action="action_car_dealership_sales"
+              sequence="40"/>
+</odoo>

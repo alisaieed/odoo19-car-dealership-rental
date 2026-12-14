@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_car_rental_order_list" model="ir.ui.view">
+        <field name="name">car.rental.order.list</field>
+        <field name="model">car.rental.order</field>
+        <field name="arch" type="xml">
+            <list string="Rental Orders"
+                  decoration-info="state == 'draft'"
+                  decoration-primary="state == 'confirmed'"
+                  decoration-warning="state == 'ongoing'"
+                  decoration-success="state in ('returned', 'invoiced')"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="vehicle_id"/>
+                <field name="pickup_date"/>
+                <field name="return_date"/>
+                <field name="rental_days"/>
+                <field name="distance_driven" optional="show"/>
+                <field name="excess_distance" optional="show"/>
+                <field name="base_rental_amount" widget="monetary" optional="hide"/>
+                <field name="excess_distance_amount" widget="monetary" sum="Total Excess"/>
+                <field name="total_amount" widget="monetary" sum="Total Revenue"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-primary="state == 'confirmed'"
+                       decoration-warning="state == 'ongoing'"
+                       decoration-success="state in ('returned', 'invoiced')"
+                       decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_car_rental_order_kanban" model="ir.ui.view">
+        <field name="name">car.rental.order.kanban</field>
+        <field name="model">car.rental.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="currency_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-baseline mb-1">
+                            <field name="name" class="fw-bold"/>
+                            <field name="total_amount" widget="monetary" class="fw-bold"/>
+                        </div>
+                        <div class="text-muted">
+                            <field name="partner_id"/>
+                        </div>
+                        <div class="small mt-1">
+                            <field name="vehicle_id"/>
+                        </div>
+                        <footer class="pt-2">
+                            <div class="text-muted small">
+                                <field name="pickup_date" widget="date"/> → <field name="return_date" widget="date"/>
+                            </div>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_car_rental_order_calendar" model="ir.ui.view">
+        <field name="name">car.rental.order.calendar</field>
+        <field name="model">car.rental.order</field>
+        <field name="arch" type="xml">
+            <calendar string="Rental Schedule" date_start="pickup_date" date_stop="return_date" color="vehicle_id">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="vehicle_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_car_rental_order_form" model="ir.ui.view">
+        <field name="name">car.rental.order.form</field>
+        <field name="model">car.rental.order</field>
+        <field name="arch" type="xml">
+            <form string="Car Rental Order">
+                <header>
+                    <button name="action_confirm" string="Confirm Reservation" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_checkout" string="Check Out Vehicle" type="object" class="btn-primary"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_open_return_wizard" string="Return Vehicle &amp; Bill Excess" type="object" class="btn-primary"
+                            invisible="state != 'ongoing'"/>
+                    <button name="action_create_invoice" string="Create Invoice" type="object" class="btn-secondary"
+                            invisible="state != 'returned'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ('returned', 'invoiced', 'cancelled')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,ongoing,returned,invoiced"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sale_order" type="object" class="oe_stat_button" icon="fa-dollar"
+                                invisible="not sale_order_id">
+                            <span class="o_stat_text">Sales Order</span>
+                        </button>
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-pencil-square-o"
+                                invisible="invoice_count == 0">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                    </div>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="excess_billed" invisible="1"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Customer &amp; Vehicle">
+                            <field name="partner_id" readonly="state not in ('draft', 'confirmed')"/>
+                            <field name="driver_license_no" readonly="state in ('returned', 'invoiced', 'cancelled')"/>
+                            <field name="vehicle_id" readonly="state != 'draft'"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group string="Rental Period">
+                            <field name="pickup_date" readonly="state not in ('draft', 'confirmed')"/>
+                            <field name="return_date" readonly="state not in ('draft', 'confirmed')"/>
+                            <field name="actual_return_date" readonly="1" invisible="not actual_return_date"/>
+                            <field name="rental_days"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Mileage Pricing &amp; Billing" name="page_pricing">
+                            <group>
+                                <group string="Pricing Terms">
+                                    <field name="daily_rate" widget="monetary" readonly="state != 'draft'"/>
+                                    <label for="included_distance_per_day"/>
+                                    <div class="o_row">
+                                        <field name="included_distance_per_day" readonly="state != 'draft'"/>
+                                        <field name="odometer_unit"/>
+                                    </div>
+                                    <label for="included_distance_total"/>
+                                    <div class="o_row">
+                                        <field name="included_distance_total"/>
+                                        <field name="odometer_unit"/>
+                                    </div>
+                                    <field name="excess_distance_rate" widget="monetary" readonly="state != 'draft'"/>
+                                    <field name="security_deposit" widget="monetary" readonly="state != 'draft'"/>
+                                </group>
+                                <group string="Odometer &amp; Excess Distance">
+                                    <label for="pickup_odometer"/>
+                                    <div class="o_row">
+                                        <field name="pickup_odometer" readonly="state not in ('draft', 'confirmed')"/>
+                                        <field name="odometer_unit"/>
+                                    </div>
+                                    <label for="return_odometer"/>
+                                    <div class="o_row">
+                                        <field name="return_odometer" readonly="1"/>
+                                        <field name="odometer_unit"/>
+                                    </div>
+                                    <label for="distance_driven"/>
+                                    <div class="o_row">
+                                        <field name="distance_driven"/>
+                                        <field name="odometer_unit"/>
+                                    </div>
+                                    <label for="excess_distance"/>
+                                    <div class="o_row fw-bold text-danger">
+                                        <field name="excess_distance"/>
+                                        <field name="odometer_unit"/>
+                                    </div>
+                                </group>
+                            </group>
+                            <group string="Billing Summary">
+                                <group>
+                                    <field name="base_rental_amount" widget="monetary"/>
+                                    <field name="excess_distance_amount" widget="monetary"/>
+                                    <field name="extra_charges_amount" widget="monetary" readonly="state in ('returned', 'invoiced', 'cancelled')"/>
+                                    <field name="extra_charges_note" invisible="extra_charges_amount == 0" readonly="state in ('returned', 'invoiced', 'cancelled')"/>
+                                    <field name="total_amount" widget="monetary" class="fw-bold"/>
+                                </group>
+                                <group>
+                                    <field name="sale_order_id"/>
+                                    <field name="excess_sale_line_id" invisible="not excess_sale_line_id"/>
+                                    <field name="pickup_odometer_log_id" invisible="not pickup_odometer_log_id"/>
+                                    <field name="return_odometer_log_id" invisible="not return_odometer_log_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Terms &amp; Notes" name="page_notes">
+                            <field name="notes" placeholder="Rental terms, vehicle condition notes at pickup/return..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_car_rental_order_pivot" model="ir.ui.view">
+        <field name="name">car.rental.order.pivot</field>
+        <field name="model">car.rental.order</field>
+        <field name="arch" type="xml">
+            <pivot string="Rental Revenue Analysis">
+                <field name="vehicle_id" type="row"/>
+                <field name="base_rental_amount" type="measure"/>
+                <field name="excess_distance_amount" type="measure"/>
+                <field name="total_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_car_rental_order_graph" model="ir.ui.view">
+        <field name="name">car.rental.order.graph</field>
+        <field name="model">car.rental.order</field>
+        <field name="arch" type="xml">
+            <graph string="Rental Revenue by Vehicle" type="bar">
+                <field name="vehicle_id"/>
+                <field name="total_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_car_rental_order_search" model="ir.ui.view">
+        <field name="name">car.rental.order.search</field>
+        <field name="model">car.rental.order</field>
+        <field name="arch" type="xml">
+            <search string="Search Rental Orders">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="vehicle_id"/>
+                <filter string="Active Rentals" name="active_rentals" domain="[('state', 'in', ('confirmed', 'ongoing'))]"/>
+                <filter string="Checked Out" name="ongoing" domain="[('state', '=', 'ongoing')]"/>
+                <filter string="With Excess Distance" name="with_excess" domain="[('excess_distance', '>', 0)]"/>
+                <separator/>
+                <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                <filter string="Vehicle" name="group_vehicle" context="{'group_by': 'vehicle_id'}"/>
+                <filter string="Customer" name="group_partner" context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_car_rental_order" model="ir.actions.act_window">
+        <field name="name">Rental Orders</field>
+        <field name="res_model">car.rental.order</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph</field>
+    </record>
+</odoo>

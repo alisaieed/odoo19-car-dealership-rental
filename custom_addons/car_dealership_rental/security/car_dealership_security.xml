@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_groups_privilege_car_dealership" model="res.groups.privilege">
+        <field name="name">Car Dealership &amp; Rental</field>
+        <field name="sequence">18</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+
+    <record id="group_car_rental_user" model="res.groups">
+        <field name="name">Agent</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_car_dealership"/>
+        <field name="implied_ids" eval="[
+            (4, ref('fleet.fleet_group_user')),
+            (4, ref('sales_team.group_sale_salesman')),
+        ]"/>
+    </record>
+
+    <record id="group_car_rental_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_car_dealership"/>
+        <field name="implied_ids" eval="[
+            (4, ref('group_car_rental_user')),
+            (4, ref('fleet.fleet_group_manager')),
+            (4, ref('sales_team.group_sale_manager')),
+        ]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <data noupdate="1">
+        <record id="ir_rule_car_rental_order_multi_company" model="ir.rule">
+            <field name="name">Car Rental Order: Multi-Company</field>
+            <field name="model_id" ref="model_car_rental_order"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+        <record id="ir_rule_car_vehicle_cost_multi_company" model="ir.rule">
+            <field name="name">Car Vehicle Cost: Multi-Company</field>
+            <field name="model_id" ref="model_car_vehicle_cost"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+    </data>
+</odoo>
